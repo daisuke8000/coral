@@ -107,8 +107,10 @@ runs:
         echo "buf-config=$RESOLVED_BUF_CONFIG" >> "$GITHUB_OUTPUT"
 
     - name: Setup buf CLI
-      uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99  # v1.50.0
+      uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6  # v1.7.0
       with:
+        setup_only: true
+        version: '1.50.0'
         github_token: ${{ github.token }}
 
     - name: Download Coral binary
