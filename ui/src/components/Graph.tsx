@@ -17,7 +17,7 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import { BaseNode, PackageGroupNode } from '@/components/nodes';
-import { calculateLayout, reconcileNodes, type GraphViewEdge } from '@/lib/graphView';
+import { calculateLayout, keepMeasurements, reconcileNodes, type GraphViewEdge } from '@/lib/graphView';
 import { scheduleLayoutFit, type LayoutFit } from '@/lib/layoutViewport';
 import { styleGraphEdge } from '@/lib/graphSelection';
 import { SelfReferenceEdge } from '@/components/SelfReferenceEdge';
@@ -155,7 +155,7 @@ export function Graph({ data }: GraphProps) {
     setEdges(initialEdges);
     const apply = (layouted: Node[]) => {
       if (controller.signal.aborted) return;
-      setNodes(layouted);
+      setNodes((current) => keepMeasurements(current, layouted));
       if (shouldFit) {
         fitRef.current = scheduleLayoutFit(
           () => flowRef.current, layouted, () => fitDurationRef.current

@@ -20,6 +20,19 @@ export function reconcileNodes(current: Node[], next: Node[]): Node[] {
   });
 }
 
+/**
+ * Apply a new layout without discarding React Flow's measurements. A node without
+ * `measured` has no handles, so its edges are not drawn. When layouts land a few
+ * milliseconds apart it may never be measured again, and the edges stay hidden.
+ */
+export function keepMeasurements(current: Node[], next: Node[]): Node[] {
+  const measured = new Map(current.map((node) => [node.id, node.measured]));
+  return next.map((node) => {
+    const size = measured.get(node.id);
+    return size ? { ...node, measured: size } : node;
+  });
+}
+
 export function filterPackages(packages: Package[], query: string): Package[] {
   const term = query.trim().toLowerCase();
   return packages.filter((pkg) => `${pkg.id || 'default'} ${pkg.label ?? ''}`.toLowerCase().includes(term));

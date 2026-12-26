@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { setImmediate } from 'node:timers';
 import { runInNewContext } from 'node:vm';
 import type { Node } from '@xyflow/react';
-import { calculateLayout, reconcileNodes, type GraphViewEdge } from '../src/lib/graphView.ts';
+import { calculateLayout, keepMeasurements, reconcileNodes, type GraphViewEdge } from '../src/lib/graphView.ts';
 import type { GraphData } from '../src/types/graph.ts';
 
 // Execute the actual effect/cancellation callbacks, not a second implementation.
@@ -35,7 +35,7 @@ function harness(initial: ReturnType<typeof view>) {
   const pending: (() => void)[] = [];
   const fitRef: { current: { cancel: () => void } | null } = { current: null };
   const context = {
-    AbortController, reconcileNodes, data: graph, layoutMode: 'auto',
+    AbortController, keepMeasurements, reconcileNodes, data: graph, layoutMode: 'auto',
     layoutControllerRef: { current: null }, fitRequestedFor: { current: graph }, fitRef,
     flowRef: { current: null }, fitDurationRef: { current: 500 },
     setNodes(next: Node[] | ((current: Node[]) => Node[])) {
@@ -99,4 +99,13 @@ test('filter during lazy loading then drag removes hidden topology and retains s
   assert.deepEqual(state.nodes.map((node) => node.id), ['pkg-p', 'p.M']);
   assert.deepEqual(state.edges, filtered.edges);
   cleanup();
+});
+
+test('a new layout keeps the measurements React Flow needs to draw edges', () => {
+  const { nodes } = view(['p', 'q'], ['p']);
+  const measured = { width: 240, height: 64 };
+  const current = nodes.filter((node) => node.id !== 'p.M').map((node) => ({ ...node, measured }));
+  const next = keepMeasurements(current, nodes);
+  assert.deepEqual(next.map((node) => node.measured), nodes.map((node) => node.id === 'p.M' ? undefined : measured));
+  assert.deepEqual(next.map((node) => node.position), nodes.map((node) => node.position));
 });
