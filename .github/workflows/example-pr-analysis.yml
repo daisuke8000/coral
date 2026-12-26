@@ -24,5 +24,6 @@ jobs:
       - name: Analyze Proto Dependencies
         uses: daisuke8000/coral@075547e635b80ba6ac5a2396d3bbfa369b9c1e1a  # v0.2.2
         with:
+          version: 'v0.2.2'
           comment-on-pr: 'true'
           github-token: ${{ secrets.GITHUB_TOKEN }}

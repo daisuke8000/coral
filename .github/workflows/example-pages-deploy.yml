@@ -34,6 +34,7 @@ jobs:
       - name: Analyze and Generate Pages
         uses: daisuke8000/coral@075547e635b80ba6ac5a2396d3bbfa369b9c1e1a  # v0.2.2
         with:
+          version: 'v0.2.2'
           proto-path: 'proto'
           generate-pages: 'true'
 
