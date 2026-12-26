@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       compatible-updates:
         patterns: ["*"]
@@ -15,6 +17,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       compatible-updates:
         patterns: ["*"]
@@ -26,6 +30,8 @@ updates:
     directory: "/ui"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     # Current typescript-eslint supports TS <6.1; revisit when TS 7 is supported.
     ignore:
       - dependency-name: "typescript"
