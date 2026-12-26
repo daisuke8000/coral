@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Analyze and Generate Pages
-        uses: daisuke8000/coral@v0.2.2
+        uses: daisuke8000/coral@075547e635b80ba6ac5a2396d3bbfa369b9c1e1a  # v0.2.2
         with:
           proto-path: 'proto'
           generate-pages: 'true'
