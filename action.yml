@@ -107,8 +107,10 @@ runs:
         echo "buf-config=$RESOLVED_BUF_CONFIG" >> "$GITHUB_OUTPUT"
 
     - name: Setup buf CLI
-      uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99  # v1.50.0
+      uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6  # v1.7.0
       with:
+        setup_only: true
+        version: '1.50.0'
         github_token: ${{ github.token }}
 
     - name: Download Coral binary
@@ -161,7 +163,7 @@ runs:
 
     - name: Setup Rust toolchain
       if: steps.download-coral.outputs.result == 'fallback'
-      uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8  # stable
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
       with:
         toolchain: stable
 
@@ -304,7 +306,7 @@ runs:
 
     - name: Setup Node.js for UI build
       if: inputs.generate-pages == 'true'
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
       with:
         node-version: '26'
 
