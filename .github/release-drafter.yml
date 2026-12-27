@@ -47,7 +47,7 @@ categories:
     labels: ['chore', 'maintenance', 'dependencies']
   - title: '📦 Other Changes'
     labels: ['*']
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-template: '- $CHANGE_TITLE @$CHANGE_AUTHOR ($CHANGE_REFERENCE)'
 no-changes-template: 'No changes since last release.'
 version-resolver:
   major:
