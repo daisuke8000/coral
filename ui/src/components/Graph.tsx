@@ -17,9 +17,10 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import { BaseNode, PackageGroupNode } from '@/components/nodes';
-import { calculateLayout, keepMeasurements, reconcileNodes, type GraphViewEdge } from '@/lib/graphView';
+import { calculateLayout, reconcileNodes, type GraphViewEdge } from '@/lib/graphView';
 import { scheduleLayoutFit, type LayoutFit } from '@/lib/layoutViewport';
 import { styleGraphEdge } from '@/lib/graphSelection';
+import { MeasureNodes } from '@/components/MeasureNodes';
 import { SelfReferenceEdge } from '@/components/SelfReferenceEdge';
 import { DetailPanel } from '@/components/DetailPanel';
 import { PackageFilterPanel } from '@/components/PackageFilterPanel';
@@ -155,7 +156,7 @@ export function Graph({ data }: GraphProps) {
     setEdges(initialEdges);
     const apply = (layouted: Node[]) => {
       if (controller.signal.aborted) return;
-      setNodes((current) => keepMeasurements(current, layouted));
+      setNodes(layouted);
       if (shouldFit) {
         fitRef.current = scheduleLayoutFit(
           () => flowRef.current, layouted, () => fitDurationRef.current
@@ -308,6 +309,7 @@ export function Graph({ data }: GraphProps) {
         zoomOnPinch={true}
         preventScrolling={true}
       >
+        <MeasureNodes />
         <Background
           variant={BackgroundVariant.Dots}
           gap={20}
