@@ -79,6 +79,11 @@ async function checkProbe(page: Page, label: string) {
   expect(result.maxError, `${label}: ${result.worst}`).toBeLessThan(0.75);
 }
 
+// The probe only sees edges that are rendered, so a vanished edge needs its own check.
+async function expectAllEdges(page: Page) {
+  await expect(page.locator('.react-flow__edge-path')).toHaveCount(graph.nodes.length + graph.edges.length);
+}
+
 async function load(page: Page) {
   await page.route('**/api/graph', (route) => route.fulfill({ json: graph }));
   await page.route('**/graph.json', (route) => route.fulfill({ json: graph }));
@@ -96,11 +101,13 @@ for (const mode of ['motion', 'off', 'reduced'] as const) {
     await page.getByRole('button', { name: 'Expand all packages', exact: true }).click();
     await expect(page.locator('.react-flow__node')).toHaveCount(7);
     await page.waitForTimeout(650);
+    await expectAllEdges(page);
     await checkProbe(page, `${mode}: expand`);
 
     for (const name of ['Switch to hierarchical layout', 'Switch to flat layout']) {
       await page.getByRole('button', { name, exact: true }).click();
       await page.waitForTimeout(700);
+      await expectAllEdges(page);
       await checkProbe(page, `${mode}: ${name}`);
     }
     const node = page.locator('.react-flow__node[data-id="p.A"]');
@@ -119,6 +126,7 @@ for (const mode of ['motion', 'off', 'reduced'] as const) {
     await page.waitForTimeout(600);
     await page.getByRole('button', { name: 'Expand package p', exact: true }).click();
     await page.waitForTimeout(600);
+    await expectAllEdges(page);
     await checkProbe(page, `${mode}: package toggle`);
 
     // Dispatch real clicks a frame apart; don't let locator actionability wait out motion.
@@ -129,6 +137,7 @@ for (const mode of ['motion', 'off', 'reduced'] as const) {
     }
     await page.waitForTimeout(750);
     await expect(page.locator('.react-flow__node')).toHaveCount(7);
+    await expectAllEdges(page);
     await checkProbe(page, `${mode}: rapid expand/collapse/layout`);
 
     await page.getByRole('button', { name: 'Filter packages', exact: true }).click();
@@ -140,12 +149,33 @@ for (const mode of ['motion', 'off', 'reduced'] as const) {
     await packageLabel.click();
     await expect(visibility).toBeChecked();
     await page.waitForTimeout(600);
+    await expectAllEdges(page);
     await checkProbe(page, `${mode}: filtering`);
     await page.getByRole('button', { name: 'Collapse all packages', exact: true }).click();
     await page.waitForTimeout(600);
     await checkProbe(page, `${mode}: collapse`);
   });
 }
+
+test('edges survive layout changes that land while nodes are being measured', async ({ page }) => {
+  await load(page);
+  // Timers, unlike animation frames, can land a layout between a node's render and its measurement.
+  for (const [first, second] of [[3, 12], [5, 5], [0, 5], [3, 12], [5, 5], [16, 8], [3, 12], [5, 5]]) {
+    await page.evaluate(async ([first, second]) => {
+      const click = (name: string) => document.querySelector<HTMLButtonElement>(`button[aria-label^="${name}"]`)!.click();
+      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      for (let i = 0; i < 8; i++) {
+        click(i % 2 ? 'Expand all' : 'Collapse all');
+        await wait(first);
+        click('Switch to');
+        await wait(second);
+      }
+    }, [first, second]);
+    await expect(page.locator('.react-flow__node')).toHaveCount(7);
+    await page.waitForTimeout(150);
+  }
+  await expectAllEdges(page);
+});
 
 test('expanded self-reference survives; keyboard cannot delete read-only nodes', async ({ page }) => {
   await load(page);
