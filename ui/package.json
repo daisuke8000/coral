@@ -13,7 +13,7 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "^13.1.0",
     "dagre": "^0.8.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
